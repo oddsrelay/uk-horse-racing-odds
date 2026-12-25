@@ -157,7 +157,7 @@ COURSES = re.compile(
     "Taunton|Thirsk|Uttoxeter|Warwick|Wetherby|Wincanton|Windsor|Wolverhampton|Worcester|Yarmouth|York|"
     "Ballinrobe|Bellewstown|Clonmel|Cork|Curragh|Down Royal|Downpatrick|Dundalk|Fairyhouse|Galway|Gowran|Kilbeggan|"
     "Killarney|Laytown|Leopardstown|Limerick|Listowel|Naas|Navan|Punchestown|Roscommon|Sligo|Thurles|Tipperary|"
-    "Tramore|Wexford)\\b", re.I)
+    "Tramore|Wexford)\\b(?! Au\\b)", re.I)
 
 
 def today(key, most):

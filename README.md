@@ -44,7 +44,7 @@ and Wolverhampton. Times are UK times. Prices are decimal: 5.50 is 9/2.
 |---|---|
 | `date`, `course`, `off` | The race. `off` is its advertised time |
 | `horse` | Its name, without its country |
-| `time` | The board that the price is from. In the first file that is the last one before the off. The four races after 18:00 have the prices of 18:00 |
+| `time` | The board that the price is from. In the first file that is the last one before the off. The four races after 18:00 have the prices of 18:00. Eight others were put back five minutes and keep their first time here, so four of them (11:40, 12:47 and 13:57 Lingfield, 15:10 Newcastle) have the prices of one board earlier than the last |
 | `Bet365` and the 50 beside it | The price at that bookmaker |
 | `bookmaker`, `price` | In `price-changes`, the price from that time on. It stands until the next row for the same horse and bookmaker. A blank there means no price here from that time on |
 | `places`, `place_fraction` | 3 and 0.2 mean the first three places at a fifth of the odds. If a bookmaker has no row for a race, there are no terms here |
@@ -112,10 +112,10 @@ races:
 2. Run `python3 racing_odds.py --today` and paste your key when it asks.
 
 You get the British and Irish races still to run today, or the next day's when there are none, in the same three files
-in `my-prices/`. The program asks what they cost first, which is free, and reads nothing above 50 tokens unless you
-raise `--max-tokens`. On 25 December 2026 the next day's 77 races cost 16 tokens. Today's files have more bookmakers
-than the recorded day, and prices far out of line are still in them. [Horse racing in the API][racing] shows the call
-behind them and a reply.
+in `my-prices/`. Now and then a race in Australia gets in, when the API leaves out its country. The program asks what they
+cost first, which is free, and reads nothing above 50 tokens unless you raise `--max-tokens`. On 25 December 2026 the
+next day's 77 races cost 16 tokens. Today's files have more bookmakers than the recorded day, and prices far out of line
+are still in them. [Horse racing in the API][racing] shows the call behind them and a reply.
 
 Run it again later, and it adds the prices that have changed. A race keeps the last prices you read before its off. One
 that is put back moves to its new time, but its earlier rows in `price-changes` keep the old one. One that is called off

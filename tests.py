@@ -183,7 +183,7 @@ class Today(unittest.TestCase):
         elif address.path == "/v2/events":  # two pages
             if "cursor" not in query:  # not one of these is a race in Britain or Ireland
                 races = [("Newcastle (AUS)", "26T10:00", None), ("Sandown", "26T04:10", None), (None, "26T11:00", None),
-                         ("Los Alamitos", "26T20:00", None), ("Bathurst", "26T09:30", None),
+                         ("Los Alamitos", "26T20:00", None), ("Ascot Au", "26T09:30", None),
                          ("Cheltenham", "26T13:30", "Ante-Post Cheltenham Festival")]
                 headers["X-Next-Cursor"] = "page 2"
             else:
