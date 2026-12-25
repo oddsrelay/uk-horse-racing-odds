@@ -5,7 +5,7 @@ for one recorded Saturday. It needs no key and no sign-up. With a key for the [O
 program writes the same files for today's races.
 
 **Recording, not live: Saturday 12 December 2026.** This is the 14:25 at Cheltenham, with the last price before the off
-at 6 of the 51 bookmakers:
+at 6 of the 50 bookmakers that had one:
 
 | Horse | Bet365 | Betfred | Coral | Paddy Power | Sky Bet | Unibet |
 |---|---:|---:|---:|---:|---:|---:|
@@ -31,13 +31,14 @@ browser.
 | File | Rows | What it holds |
 |---|---:|---|
 | [horse-racing-odds-2026-12-12.csv](data/horse-racing-odds-2026-12-12.csv) | 392 | Open this one first. A row for each horse and a column for each bookmaker, with the last price before the off |
-| [price-changes-2026-12-12.csv](data/price-changes-2026-12-12.csv) | 175,979 | Each bookmaker's first price of the day on each horse, then a row each time that it changed. At 12 MB it is too large for GitHub to show, but it downloads the same way |
-| [each-way-terms-2026-12-12.csv](data/each-way-terms-2026-12-12.csv) | 1,840 | Each bookmaker's each-way terms on each race |
+| [price-changes-2026-12-12.csv](data/price-changes-2026-12-12.csv) | 175,979 | Each bookmaker's first price of the day on each horse, then a row for each board on which it had changed. At 12 MB it is too large for GitHub to show, but it downloads the same way |
+| [each-way-terms-2026-12-12.csv](data/each-way-terms-2026-12-12.csv) | 1,840 | Each bookmaker's each-way terms on each race, at the last board before the off |
 
-To open one in Excel or Numbers, press its name, then **Download raw file**.
+To open one in Excel or Numbers, press its name, then the download arrow at the top right of the table. If Excel shows
+`####` in a column, widen it.
 
-The day has a board of prices every ten minutes from 07:00 to 18:00, for Cheltenham, Fairyhouse, Lingfield, Newcastle and
-Wolverhampton. Times are UK times. Prices are decimal: 5.50 is 9/2.
+The day has a board of prices every ten minutes from 07:00 to 18:00, for Cheltenham, Fairyhouse, Lingfield, Newcastle
+and Wolverhampton. Times are UK times. Prices are decimal: 5.50 is 9/2.
 
 | Column | What it is |
 |---|---|
@@ -45,52 +46,53 @@ Wolverhampton. Times are UK times. Prices are decimal: 5.50 is 9/2.
 | `horse` | Its name, without its country |
 | `time` | The board that the price is from. In the first file that is the last one before the off. The four races after 18:00 have the prices of 18:00 |
 | `Bet365` and the 50 beside it | The price at that bookmaker |
-| `bookmaker`, `price` | In `price-changes`, the price from that time on. It stands until the next row for the same horse and bookmaker, and a blank there is a price that was taken down |
+| `bookmaker`, `price` | In `price-changes`, the price from that time on. It stands until the next row for the same horse and bookmaker. A blank there means no price here from that time on |
 | `places`, `place_fraction` | 3 and 0.2 mean the first three places at a fifth of the odds. If a bookmaker has no row for a race, there are no terms here |
-| `extra_place` | `True` when the bookmaker marks those places as an extra-place offer |
+| `extra_place` | `True` when that is more places than the bookmaker's standard terms pay on the race |
 
 **A blank means that there is no price here.** The bookmaker may have had none, or it is one of the prices that the
-recording leaves out (below).
+recording leaves out (below). In the first file, a bookmaker with no price on that last board is blank, even if it had
+one before. Each bookmaker there has a price on every horse in a race or on none.
 
 To see one horse at every bookmaker through the day, carry each price forward until it changes:
 
 ```python
 changes = pd.read_csv("https://raw.githubusercontent.com/oddsrelay/uk-horse-racing-odds/main/data/price-changes-2026-12-12.csv")
-one = changes[changes["horse"] == "Sans Bruit"].fillna({"price": 0})  # a blank is a price that was taken down
-prices = one.pivot(index="time", columns="bookmaker", values="price").ffill().replace(0, float("nan"))
+one = changes[changes["horse"] == "Sans Bruit"].fillna({"price": 0})  # a blank means no price here from that time on
+prices = one.pivot_table(index="time", columns="bookmaker", values="price", aggfunc="last")
+prices = prices.ffill().replace(0, float("nan"))
 ```
 
 ## What is not here
 
-- Results, starting prices and an official list of non-runners. We don't hold them. [This comparison][data] says who sells
-  them.
+- Results, starting prices and an official list of non-runners. We don't hold them. [This comparison][data] says who
+  sells results and starting prices.
 - Jockeys, trainers, form and the names of the races.
 - Betfair and every other exchange.
 - The 30 horses that came out of their races are left out of the first file. In `price-changes` they stop when half of
   the bookmakers or fewer still priced them, which is not the official time. A horse that came out after the last board
   is still in both.
-- Some prices that we hold: William Hill, BetVictor, bookmakers that have closed or that we don't have all day, one that
-  we have for less than half of the day on a race, prices far out of line with everybody else's, and prices left up on a
-  horse that had come out.
+- Some prices that we hold: those of a bookmaker recorded for only part of the day, such as William Hill or BetVictor,
+  those far out of line with everybody else's, and those left up on a horse that had come out.
 - Doncaster, which was called off that day.
 
 ## Join your own results
 
-Match them on the day, the course, the off time and the horse's name. `same` makes two spellings of a name agree, so
-"We're Red And Blue", "WERE RED AND BLUE" and "Were Red And Blue (IRE)" are one horse. Your file needs the columns `date`,
-`course`, `off` and `horse`, written as they are here. Results often have 2:25 for 14:25, so change that first.
+Match them on the day and the horse's name. No horse was in two races that day, so the course and the off can be written
+in any way. `same` makes two spellings of a name agree: "We're Red And Blue", "WERE RED AND BLUE" and "Were Red And Blue
+(IRE)" are one horse. Your file needs the columns `date`, written as 2026-12-12, and `horse`.
 
 ```python
 import re, unicodedata
 
 def same(name):
-    return re.sub(r"\(.*?\)|[^a-z0-9]", "", unicodedata.normalize("NFKD", name).lower())
+    return re.sub(r"\(.*?\)|[^a-z0-9]", "", unicodedata.normalize("NFKD", str(name)).lower())
 
 results = pd.read_csv("my-results.csv")
 for table in odds, results:
-    table["course_key"] = table["course"].map(same)
     table["horse_key"] = table["horse"].map(same)
-both = odds.merge(results, on=["date", "off", "course_key", "horse_key"], suffixes=("", "_yours"))
+both = odds.merge(results, on=["date", "horse_key"], suffixes=("", "_yours"))
+print(len(both), "of your", len(results), "rows joined")
 ```
 
 ## Today's races
@@ -107,39 +109,48 @@ races:
 
 1. [Sign up][signup] and copy your key. Free gives you 50,000 tokens for 14 days, with no card, and then none until you
    choose a plan.
-2. Run `python3 racing_odds.py --today` and paste your key when it asks. It doesn't ask when the key is in your
-   environment as `ODDSRELAY_KEY`.
+2. Run `python3 racing_odds.py --today` and paste your key when it asks.
 
-You get the British and Irish races still to run today, or the next day's when there are none, in the same three files in
-`my-prices/`. The program asks what they cost first, which is free, and reads nothing above 50 tokens unless you raise
-`--max-tokens`. On 25 December 2026 the next day's 77 races cost 16 tokens. Today's files have more bookmakers than the
-recorded day, and prices far out of line are still in them.
+You get the British and Irish races still to run today, or the next day's when there are none, in the same three files
+in `my-prices/`. The program asks what they cost first, which is free, and reads nothing above 50 tokens unless you
+raise `--max-tokens`. On 25 December 2026 the next day's 77 races cost 16 tokens. Today's files have more bookmakers
+than the recorded day, and prices far out of line are still in them. [Horse racing in the API][racing] shows the call
+behind them and a reply.
 
-Run it again later, and it adds the prices that have changed. A race keeps the last prices you read before its off. Run it
-every ten minutes, and you record a day like this one. It reads its own files back, so edit a copy.
+Run it again later, and it adds the prices that have changed. A race keeps the last prices you read before its off. One
+that is put back moves to its new time, but its earlier rows in `price-changes` keep the old one. One that is called off
+stays in. The program reads its own files back, so edit a copy.
 
-Starter and Pro are for personal use only. Showing live prices to other people needs Enterprise. A business can build on
-the free trial first. [Plans][pricing]
+To be asked for your key only once, keep it as `ODDSRELAY_KEY`. In a Mac or Linux terminal, type this, paste your key
+and press Enter:
+
+```sh
+read -s ODDSRELAY_KEY; export ODDSRELAY_KEY
+```
+
+In PowerShell on Windows it is `$env:ODDSRELAY_KEY = Read-Host "Key"`.
+
+The paid plans, Starter and Pro, are for personal use only. Showing live prices to other people needs Enterprise. A
+business can build on the free trial first. [Plans][pricing]
 
 ## Past days
 
-The API holds every price change that it has served in the UK and Ireland since 17 October 2026, at the bookmakers and at
-Betfair, Smarkets and Matchbook. The free plan reads them too. You can ask for the board at a past moment, one race's
+The API holds every price change that it has served in the UK and Ireland since 17 October 2026, at the bookmakers and
+at Betfair, Smarkets and Matchbook. The free plan reads them too. You can ask for the board at a past moment, one race's
 price changes, a day's closing lines, or a day of racing as one gzipped CSV file. The [historical odds guide][history]
 shows the calls.
 
 ## More
 
-- [A Betfair bot with bookmakers' prices](https://github.com/oddsrelay/examples/tree/main/flumine-bookmaker-prices): each
-  runner's bookmaker prices beside Betfair's own, inside a flumine strategy. It places no orders.
+- [A Betfair bot with bookmakers' prices](https://github.com/oddsrelay/examples/tree/main/flumine-bookmaker-prices):
+  each runner's bookmaker prices beside Betfair's own, inside a flumine strategy. It places no orders.
 - [odds-board](https://github.com/oddsrelay/odds-board): the same Saturday as an odds board on a web page of your own.
 - [arbitrage-betting-finder](https://github.com/oddsrelay/arbitrage-betting-finder): arbitrage, price drops and extra
   places on the same Saturday, in Python.
-- [Horse racing in the API][racing], and [a guide to reading it in Python][guide].
+- [A guide to the racing API in Python][guide], which posts a race's prices to Discord or Telegram.
 
-OddsRelay makes all of these, and sells the API. `make.py` made the files in `data/` from
-[odds-board's recording](https://github.com/oddsrelay/odds-board/tree/main/recording), and `python3 -m unittest` runs the
-tests.
+OddsRelay makes all of these, and sells the API. The files in `data/` come from [odds-board's
+recording](https://github.com/oddsrelay/odds-board/tree/main/recording). `python3 -m unittest` runs the tests.
 
 ## Licence
 
@@ -147,8 +158,8 @@ The files in `data/` are under [CC BY 4.0](data/LICENSE): use, change and share 
 a link to https://oddsrelay.io. The code is under the [MIT License](LICENSE). The prices you read with your own key come
 under your OddsRelay plan.
 
-18+. This is data, not betting advice. For help with gambling, see [GamCare](https://www.gamcare.org.uk) or call the
-National Gambling Helpline on 0808 8020 133.
+18+. This is data, not betting advice. For help with gambling, see [GambleAware](https://www.gambleaware.org) or call
+the National Gambling Helpline on 0808 8020 133.
 
 [badge]: https://colab.research.google.com/assets/colab-badge.svg
 [notebook]: https://colab.research.google.com/github/oddsrelay/uk-horse-racing-odds/blob/main/uk_horse_racing_odds.ipynb

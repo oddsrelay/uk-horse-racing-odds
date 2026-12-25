@@ -17,6 +17,7 @@ import ssl
 import sys
 import time
 import unicodedata
+import zlib
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPException
@@ -29,14 +30,14 @@ HERE = Path(__file__).resolve().parent
 RACE = ["date", "course", "off"]
 TERMS = ["places", "place_fraction", "extra_place"]
 FILES = {
-    "horse-racing-odds": "a row for each horse and a column for each bookmaker: the last price before the off",
-    "price-changes": "each bookmaker's first price on each horse, then a row for each change",
-    "each-way-terms": "each bookmaker's each-way places and fraction on each race",
+    "horse-racing-odds": "a row for each horse and a column for each bookmaker: the last price read before the off",
+    "price-changes": "each bookmaker's first price on each horse, then a row for each look that found it changed",
+    "each-way-terms": "each bookmaker's each-way places and fraction on each race, at the last look before the off",
 }
 SHOWN = ["Bet365", "Betfred", "Coral", "Paddy Power", "Sky Bet", "Unibet"]  # in the table that it prints
 API = "https://api.oddsrelay.io"
 TRUST = ssl.create_default_context()
-if Path("/etc/ssl/cert.pem").exists():  # a Mac's own certificates: Python from python.org can come without any
+if sys.platform == "darwin" and Path("/etc/ssl/cert.pem").exists():  # Python from python.org can come without any
     TRUST.load_verify_locations("/etc/ssl/cert.pem")
 
 
@@ -44,7 +45,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--today", action="store_true", help="today's races. It asks for your key if it can't find it")
     parser.add_argument("--max-tokens", metavar="N", type=int, default=50, help="read nothing that costs more (50)")
-    args = parser.parse_args(argv)
+    args, other = parser.parse_known_args(argv)
+    if other:  # it may be a key, so it isn't printed
+        parser.error("those are all the options. If you typed your key, leave it out: --today asks for it")
     if args.today:
         show(*today(find_key(), args.max_tokens))
         return
@@ -81,10 +84,18 @@ def add(odds, terms, now, races):
     odds    {(date, course, off, horse): {"time": when these prices were read, bookmaker: price}}
     terms   {(date, course, off, bookmaker): {"places", "place_fraction", "extra_place"}}
     races   {(date, course, off): ({horse: {bookmaker: price}}, {bookmaker: its three terms})}
+
+    A race that was put back comes with a new off. Its old one is no longer in races, and at least half of the horses
+    it had are in the new one.
     """
     changes = []
     for race, (horses, each_way) in races.items():
-        before = {key[3]: odds.pop(key) for key in list(odds) if key[:3] == race}
+        names, gone = {same(horse) for horse in horses}, {}
+        for key in odds:
+            if key[:2] == race[:2] and key[:3] not in races:
+                gone.setdefault(key[:3], []).append(same(key[3]) in names)
+        was = {race, *(old for old, here in gone.items() if 2 * sum(here) >= len(here))}
+        before = {key[3]: odds.pop(key) for key in list(odds) if key[:3] in was}
         spelt = {same(horse): horse for horse in before}  # as it was the first time
         horses = {spelt.get(same(horse), horse): prices for horse, prices in horses.items()}
         for horse in sorted({*before, *horses}):
@@ -94,7 +105,7 @@ def add(odds, terms, now, races):
                     changes.append([*race, horse, bookmaker, now, new.get(bookmaker)])
             if new:
                 odds[(*race, horse)] = {"time": now, **new}
-        for key in [key for key in terms if key[:3] == race]:
+        for key in [key for key in terms if key[:3] in was]:
             del terms[key]
         terms.update({(*race, bookmaker): dict(zip(TERMS, row)) for bookmaker, row in each_way.items()})
     return changes
@@ -102,12 +113,11 @@ def add(odds, terms, now, races):
 
 def same(name):
     """One form for a horse's spellings: "Bobbi's Beauty", "BOBBIS BEAUTY" and "Bobbis Beauty (IRE)" are one horse."""
-    return re.sub(r"\(.*?\)|[^a-z0-9]", "", unicodedata.normalize("NFKD", name).lower())
+    return re.sub(r"\(.*?\)|#.*|[^a-z0-9]", "", unicodedata.normalize("NFKD", name).lower())
 
 
 def save(folder, date, odds, terms, changes):
     """Add the changes to the end of their file, then write the other two again."""
-    folder.mkdir(exist_ok=True)
     path = folder / f"price-changes-{date}.csv"
     started = path.exists()
     with open(path, "a", newline="", encoding="utf-8") as file:
@@ -138,6 +148,18 @@ def load(path, keys):
 
 # ---- today's races --------------------------------------------------------------------------------------------------
 
+# The API's races don't say which country they are in, so these are the courses of Britain, then the courses of Ireland
+COURSES = re.compile(
+    "(The )?(Aintree|Ascot|Ayr|Bangor|Bath|Beverley|Brighton|Carlisle|Cartmel|Catterick|Chelmsford|Cheltenham|Chepstow|"
+    "Chester|Doncaster|Epsom|Exeter|Fakenham|Ffos Las|Fontwell|Goodwood|Great Yarmouth|Hamilton|Haydock|Hereford|"
+    "Hexham|Huntingdon|Kelso|Kempton|Leicester|Lingfield|Ludlow|Market Rasen|Musselburgh|Newbury|Newcastle|Newmarket|"
+    "Newton Abbot|Nottingham|Perth|Plumpton|Pontefract|Redcar|Ripon|Salisbury|Sandown|Sedgefield|Southwell|Stratford|"
+    "Taunton|Thirsk|Uttoxeter|Warwick|Wetherby|Wincanton|Windsor|Wolverhampton|Worcester|Yarmouth|York|"
+    "Ballinrobe|Bellewstown|Clonmel|Cork|Curragh|Down Royal|Downpatrick|Dundalk|Fairyhouse|Galway|Gowran|Kilbeggan|"
+    "Killarney|Laytown|Leopardstown|Limerick|Listowel|Naas|Navan|Punchestown|Roscommon|Sligo|Thurles|Tipperary|"
+    "Tramore|Wexford)\\b", re.I)
+
+
 def today(key, most):
     """Read the next day of racing with races still to run, and add it to its files. Returns the folder and a race."""
     now = datetime.now(timezone.utc)
@@ -148,8 +170,10 @@ def today(key, most):
         found, headers = get("/v2/events", key, region="uk", sport="horse_racing", format="bare",
                              commenceTimeFrom=f"{now:%Y-%m-%dT%H:%M:%SZ}",
                              commenceTimeTo=f"{now + timedelta(days=3):%Y-%m-%dT%H:%M:%SZ}", **page)
-        # a course abroad has its country after its name. Australia's Sandown may not, but it races in our night
-        coming += [e for e in found if "(" not in (e.get("venue") or "(") and e["commence_time"][11:13] >= "09"]
+        # A course abroad that shares a name has its country after it, or it races in our night, as Australia's Sandown
+        # does. An event with a name of its own isn't a race, but a market on one that opened weeks before it
+        coming += [e for e in found if COURSES.match(e.get("venue") or "") and "(" not in e["venue"]
+                   and e["commence_time"][11:13] >= "09" and not e.get("event_name")]
         page = {"cursor": headers["X-Next-Cursor"]} if headers.get("X-Next-Cursor") else None
     if not coming:
         sys.exit("There are no British or Irish races to read in the next three days.")
@@ -163,13 +187,16 @@ def today(key, most):
     have = f" You have {left:,}." if type(left) is int else ""  # some accounts have no count
     print(f"They cost {cost} token{'s' * (cost != 1)} to read.{have}\n")
     if cost > most:
-        sys.exit(f"Nothing was read, because your limit is {most}.")
+        sys.exit(f"Nothing was read, because your limit is {most}. Raise it with --max-tokens, or with most_tokens in "
+                 "the notebook.")
     folder = HERE / "my-prices"
-    for path in folder.glob(f"*-{date}.csv"):
-        try:
+    try:
+        folder.mkdir(exist_ok=True)
+        for path in folder.glob(f"*-{date}.csv"):
             open(path, "a").close()
-        except OSError:  # Excel on Windows lets nothing else write to a file that it has open
-            sys.exit(f"Nothing was read, because {path.name} can't be written to. Close it in your other programs.")
+    except OSError as error:  # Excel on Windows lets nothing else write to a file that it has open
+        sys.exit(f"Nothing was read, because {error.filename} can't be written to. If another program has it open, "
+                 "close it there.")
     odds, terms = (load(folder / f"{name}-{date}.csv", [*RACE, last])
                    for name, last in [("horse-racing-odds", "horse"), ("each-way-terms", "bookmaker")])
     races = read([event for ask in asks for event in get("/v2/odds/raw", key, **ask)[0]], names)
@@ -222,7 +249,11 @@ def find_key():
             key = userdata.get("ODDSRELAY_KEY")
         except Exception:  # this isn't Colab, there is no such secret, or the notebook may not read it
             pass
-    key = (key or getpass.getpass("Paste your OddsRelay key and press Enter. It is hidden and isn't saved: ")).strip()
+    try:
+        key = key or getpass.getpass("Paste your OddsRelay key and press Enter. It is hidden and isn't saved: ")
+    except EOFError:  # nobody is there to paste it, as when a timer runs this
+        key = ""
+    key = key.strip()
     if not key:
         sys.exit("No key, so nothing was read. You can get one at https://app.oddsrelay.io/signup")
     if not re.fullmatch("[!-~]+", key):  # such as a key with its middle shown as dots
@@ -250,7 +281,7 @@ def get(path, key, **query):
         time.sleep(int(wait))  # too many calls at once
     try:
         body = json.loads(gzip.decompress(body) if headers.get("Content-Encoding") == "gzip" else body)
-    except (OSError, EOFError, ValueError):  # cut short, or not from the API at all
+    except (OSError, EOFError, ValueError, zlib.error):  # cut short, or not from the API at all
         body = None
     if status == 200 and body is not None:
         return body, headers
