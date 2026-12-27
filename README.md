@@ -148,6 +148,8 @@ shows the calls.
 - [arbitrage-betting-finder](https://github.com/oddsrelay/arbitrage-betting-finder): arbitrage, price drops and extra
   places on the same Saturday, in Python.
 - [A guide to the racing API in Python][guide], which posts a race's prices to Discord or Telegram.
+- [Cheltenham Festival odds API][cheltenham]: when to expect each day's prices in March 2027, and seven past days at
+  the course.
 
 OddsRelay makes all of these, and sells the API. The files in `data/` come from [odds-board's
 recording](https://github.com/oddsrelay/odds-board/tree/main/recording). `python3 -m unittest` runs the tests.
@@ -166,6 +168,7 @@ the National Gambling Helpline on 0808 8020 133.
 [home]: https://oddsrelay.io/?utm_source=github&utm_medium=readme&utm_campaign=uk-horse-racing-odds
 [racing]: https://oddsrelay.io/sports/horse-racing?utm_source=github&utm_medium=readme&utm_campaign=uk-horse-racing-odds
 [guide]: https://oddsrelay.io/blog/horse-racing-api-in-python?utm_source=github&utm_medium=readme&utm_campaign=uk-horse-racing-odds
+[cheltenham]: https://oddsrelay.io/sports/cheltenham?utm_source=github&utm_medium=readme&utm_campaign=uk-horse-racing-odds
 [data]: https://oddsrelay.io/compare/horse-racing-apis?utm_source=github&utm_medium=readme&utm_campaign=uk-horse-racing-odds
 [history]: https://oddsrelay.io/docs/guides/historical-odds?utm_source=github&utm_medium=readme&utm_campaign=uk-horse-racing-odds
 [pricing]: https://oddsrelay.io/pricing?utm_source=github&utm_medium=readme&utm_campaign=uk-horse-racing-odds
