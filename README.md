@@ -147,6 +147,8 @@ shows the calls.
 - [odds-board](https://github.com/oddsrelay/odds-board): the same Saturday as an odds board on a web page of your own.
 - [arbitrage-betting-finder](https://github.com/oddsrelay/arbitrage-betting-finder): arbitrage, price drops and extra
   places on the same Saturday, in Python.
+- [odds-price-alerts](https://github.com/oddsrelay/odds-price-alerts): name a horse and a price, and it tells you once when a
+  bookmaker has it. It plays the same Saturday.
 - [A guide to the racing API in Python][guide], which posts a race's prices to Discord or Telegram.
 - [Cheltenham Festival odds API][cheltenham]: when to expect each day's prices in March 2027, and seven past days at
   the course.
