@@ -69,9 +69,10 @@ prices = prices.ffill().replace(0, float("nan"))
   sells results and starting prices.
 - Jockeys, trainers, form and the names of the races.
 - Betfair and every other exchange.
-- The 30 horses that came out of their races are left out of the first file. In `price-changes` they stop when half of
-  the bookmakers or fewer still priced them, which is not the official time. A horse that came out after the last board
-  is still in both.
+- The 30 names that left their races are left out of the first file. 20 of them are at Fairyhouse: in Ireland
+  bookmakers also price the reserves, and one that gets no run looks like a withdrawn horse. In `price-changes` all 30
+  stop when half of the bookmakers or fewer still priced them, which is not the official time. A horse that came out
+  after the last board is still in both.
 - Some prices that we hold: those of a bookmaker recorded for only part of the day, such as William Hill or BetVictor,
   those far out of line with everybody else's, and those on a horse that had come out.
 - Doncaster, which was called off that day.

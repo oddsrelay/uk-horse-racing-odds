@@ -93,7 +93,8 @@ class RecordedDay(unittest.TestCase):
         for text in [f"at {len(self.head) - 5} bookmakers", f"All {len(races)} races", f"6 of the {shown} bookmakers",
                      f"| {len(self.horses)} |", f"| {len(self.changes):,} |", f"| {len(self.terms):,} |",
                      f"`Bet365` and the {len(self.head) - 6} beside it",
-                     f"The {len(listed) - len(self.horses)} horses that came out"]:
+                     f"The {len(listed) - len(self.horses)} names that left their races",
+                     f"{len({row for row in listed if row[1] == 'Fairyhouse'} - {tuple(row[:4]) for row in self.horses})} of them are at Fairyhouse"]:
             self.assertIn(text, WORDS)
         for course in {row[1] for row in self.horses}:
             self.assertIn(course, WORDS)
