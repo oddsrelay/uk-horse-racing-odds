@@ -1,0 +1,106 @@
+{
+  "title": "UK Horse Racing Odds Dataset: Prices by Bookmaker",
+  "subtitle": "One Saturday's prices at 51 bookmakers on 40 races, as CSV files. No results",
+  "id": "KAGGLE-ACCOUNT/uk-horse-racing-odds",
+  "isPrivate": true,
+  "licenses": [{"name": "CC-BY-4.0"}],
+  "keywords": ["sports", "gambling", "tabular", "europe", "time series analysis"],
+  "expectedUpdateFrequency": "never",
+  "userSpecifiedSources": "OddsRelay's own recording of Saturday 12 December 2026. The same files are at https://github.com/oddsrelay/uk-horse-racing-odds",
+  "resources": [
+    {
+      "path": "horse-racing-odds-2026-12-12.csv",
+      "description": "392 rows. Open this one first: a row for each horse and a column for each bookmaker, with the last price before the off.",
+      "schema": {
+        "fields": [
+          {"name": "date", "type": "datetime", "description": "The day of the race."},
+          {"name": "course", "type": "string", "description": "The racecourse."},
+          {"name": "off", "type": "string", "description": "The race's advertised time, UK time. Eight races were put back five minutes and keep their first time here."},
+          {"name": "horse", "type": "string", "description": "The horse's name, without its country."},
+          {"name": "time", "type": "datetime", "description": "The time of the prices in this row, UK time: the last one before the off, and 18:00 for the four races after that."},
+          {"name": "10bet", "type": "numeric", "description": "10bet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "7bet", "type": "numeric", "description": "7bet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "888sport", "type": "numeric", "description": "888sport: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Bally Bet", "type": "numeric", "description": "Bally Bet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Bet365", "type": "numeric", "description": "Bet365: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Bet600", "type": "numeric", "description": "Bet600: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Betfred", "type": "numeric", "description": "Betfred: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "BetGoodwin", "type": "numeric", "description": "BetGoodwin: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "BetMGM", "type": "numeric", "description": "BetMGM: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "BetTOM", "type": "numeric", "description": "BetTOM: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "BetUK", "type": "numeric", "description": "BetUK: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Betway", "type": "numeric", "description": "Betway: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "BetWright", "type": "numeric", "description": "BetWright: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "BoyleSports", "type": "numeric", "description": "BoyleSports: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Bwin", "type": "numeric", "description": "Bwin: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Casumo", "type": "numeric", "description": "Casumo: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "CopyBet", "type": "numeric", "description": "CopyBet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Coral", "type": "numeric", "description": "Coral: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Dabble", "type": "numeric", "description": "Dabble: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "DAZN Bet", "type": "numeric", "description": "DAZN Bet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Double Bubble Bingo", "type": "numeric", "description": "Double Bubble Bingo: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "DragonBet", "type": "numeric", "description": "DragonBet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Fitzdares", "type": "numeric", "description": "Fitzdares: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Fitzwilliam", "type": "numeric", "description": "Fitzwilliam: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Geoff Banks", "type": "numeric", "description": "Geoff Banks: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Grosvenor", "type": "numeric", "description": "Grosvenor: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "HighBet", "type": "numeric", "description": "HighBet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Hollywoodbets", "type": "numeric", "description": "Hollywoodbets: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Jackpotjoy", "type": "numeric", "description": "Jackpotjoy: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Ladbrokes", "type": "numeric", "description": "Ladbrokes: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "LeoVegas", "type": "numeric", "description": "LeoVegas: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "LiveScore Bet", "type": "numeric", "description": "LiveScore Bet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "McBookie", "type": "numeric", "description": "McBookie: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Monopoly Casino", "type": "numeric", "description": "Monopoly Casino: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "MrRex", "type": "numeric", "description": "MrRex: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "NetBet", "type": "numeric", "description": "NetBet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Octobet", "type": "numeric", "description": "Octobet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Paddy Power", "type": "numeric", "description": "Paddy Power: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Planet Sport Bet", "type": "numeric", "description": "Planet Sport Bet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "PricedUP", "type": "numeric", "description": "PricedUP: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Pub Casino", "type": "numeric", "description": "Pub Casino: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "QuinnBet", "type": "numeric", "description": "QuinnBet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Rainbow Riches Casino", "type": "numeric", "description": "Rainbow Riches Casino: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Sky Bet", "type": "numeric", "description": "Sky Bet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Sporting Index", "type": "numeric", "description": "Sporting Index: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Sportingbet", "type": "numeric", "description": "Sportingbet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Spreadex", "type": "numeric", "description": "Spreadex: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Star Sports", "type": "numeric", "description": "Star Sports: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Toals", "type": "numeric", "description": "Toals: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Unibet", "type": "numeric", "description": "Unibet: its last price before the off, in decimal odds. Blank: no price here."},
+          {"name": "Virgin Bet", "type": "numeric", "description": "Virgin Bet: its last price before the off, in decimal odds. Blank: no price here."}
+        ]
+      }
+    },
+    {
+      "path": "price-changes-2026-12-12.csv",
+      "description": "175,979 rows: each bookmaker's first price of the day on each horse, then a row each time it had changed.",
+      "schema": {
+        "fields": [
+          {"name": "date", "type": "datetime", "description": "The day of the race."},
+          {"name": "course", "type": "string", "description": "The racecourse."},
+          {"name": "off", "type": "string", "description": "The race's advertised time, UK time. Eight races were put back five minutes and keep their first time here."},
+          {"name": "horse", "type": "string", "description": "The horse's name, without its country."},
+          {"name": "bookmaker", "type": "string", "description": "The bookmaker's name, as in the first file's columns."},
+          {"name": "time", "type": "datetime", "description": "The time that this price is from, UK time, to ten minutes. It stands until the next row for the same horse and bookmaker."},
+          {"name": "price", "type": "numeric", "description": "The price on the horse to win, in decimal odds. Blank: no price here from this time on."}
+        ]
+      }
+    },
+    {
+      "path": "each-way-terms-2026-12-12.csv",
+      "description": "1,840 rows: each bookmaker's each-way terms on each race, as they were at the last price before the off.",
+      "schema": {
+        "fields": [
+          {"name": "date", "type": "datetime", "description": "The day of the race."},
+          {"name": "course", "type": "string", "description": "The racecourse."},
+          {"name": "off", "type": "string", "description": "The race's advertised time, UK time. Eight races were put back five minutes and keep their first time here."},
+          {"name": "bookmaker", "type": "string", "description": "The bookmaker's name, as in the first file's columns. No row for a race: no terms here."},
+          {"name": "places", "type": "integer", "description": "How many places an each-way bet pays on."},
+          {"name": "place_fraction", "type": "numeric", "description": "The part of the odds that a place pays: 0.2 is a fifth, 0.25 is a quarter."},
+          {"name": "extra_place", "type": "boolean", "description": "True where that is more places than the bookmaker's standard terms pay on the race."}
+        ]
+      }
+    }
+  ]
+}
