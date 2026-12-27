@@ -49,7 +49,7 @@ They hold the prices every ten minutes from 07:00 to 18:00, at Cheltenham, Fairy
 - `time`: the time of the price. In the first file it is the last one before the off, and 18:00 for the four races after that.
 - `Bet365` and the 50 beside it: the price at that bookmaker.
 - `bookmaker`, `price`: in `price-changes`, the price from that time on. It stands until the next row for the same horse and bookmaker.
-- `places`, `place_fraction`: 3 and 0.2 mean the first three places at a fifth of the odds. Where a bookmaker has no row for a race, there are no terms here. The 17:00 at Wolverhampton, with three runners, has none at all.
+- `places`, `place_fraction`: 3 and 0.2 mean the first three places at a fifth of the odds. Where a bookmaker has no row for a race, there are no terms here. The 17:00 at Wolverhampton, with three runners, has none at all, and the 12:05 at Cheltenham, with four, has them at three bookmakers.
 - `extra_place`: `True` where that is more places than the bookmaker's standard terms pay on the race.
 
 **A blank means that there is no price here.** The bookmaker may have had none, or it is one of those left out (below). In the first file, a bookmaker with no price at that last time is blank, even if it had one before, and each bookmaker has a price on every horse in a race or on none.
@@ -87,4 +87,4 @@ For other days, the API holds every price change that it has served in the UK an
 
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): use, change and share the files, as long as you name OddsRelay with a link to https://oddsrelay.io.
 
-18+. Prices move, and money can be lost. This is data, not betting advice. For help with gambling, see [GambleAware](https://www.gambleaware.org).
+18+. Prices move, and money can be lost. This is data, not betting advice. For help with gambling, see [GamCare](https://www.gamcare.org.uk) or call the National Gambling Helpline on 0808 8020 133.
