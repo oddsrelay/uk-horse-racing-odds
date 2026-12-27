@@ -60,7 +60,7 @@ Eight races were put back five minutes and keep their first time here. For four 
 
 - Betfair and every other exchange.
 - From the first file, the 30 horses that came out of their races. In `price-changes` they stop when half of the bookmakers or fewer still priced them, which is not the official time. A horse that came out after the last prices is still in both.
-- Some prices that we hold: those of a bookmaker recorded for only part of the day, such as William Hill or BetVictor, those far out of line with everybody else's, and those left up on a horse that had come out.
+- Some prices that we hold: those of a bookmaker recorded for only part of the day, such as William Hill or BetVictor, those far out of line with everybody else's, and those on a horse that had come out.
 - An official list of non-runners, and the names of the races.
 
 Every count here is of these files. None says how many bookmakers or races the OddsRelay API has.

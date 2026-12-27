@@ -73,7 +73,7 @@ prices = prices.ffill().replace(0, float("nan"))
   the bookmakers or fewer still priced them, which is not the official time. A horse that came out after the last board
   is still in both.
 - Some prices that we hold: those of a bookmaker recorded for only part of the day, such as William Hill or BetVictor,
-  those far out of line with everybody else's, and those left up on a horse that had come out.
+  those far out of line with everybody else's, and those on a horse that had come out.
 - Doncaster, which was called off that day.
 
 ## Join your own results
@@ -160,7 +160,7 @@ The files in `data/` are under [CC BY 4.0](data/LICENSE): use, change and share 
 a link to https://oddsrelay.io. The code is under the [MIT License](LICENSE). The prices you read with your own key come
 under your OddsRelay plan.
 
-18+. This is data, not betting advice. For help with gambling, see [GambleAware](https://www.gambleaware.org) or call
+18+. This is data, not betting advice. For help with gambling, see [GamCare](https://www.gamcare.org.uk) or call
 the National Gambling Helpline on 0808 8020 133.
 
 [badge]: https://colab.research.google.com/assets/colab-badge.svg
